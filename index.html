@@ -9,7 +9,7 @@
 html,body{margin:0;height:100%;overflow:hidden;background:#f7f7f3;font-family:"Iansui","Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif}
 body{display:flex;flex-direction:column;height:100dvh}
 nav{display:flex;gap:6px;padding:6px 8px;background:#24506f}
-nav button{flex:1;min-width:0;min-height:44px;font:inherit;font-size:clamp(17px,2vw,24px);font-weight:700;color:#fff;background:transparent;border:2px solid #7fa3bd;border-radius:9px;cursor:pointer;touch-action:manipulation}
+nav button{flex:1;min-width:0;min-height:44px;font:inherit;padding:0;white-space:nowrap;font-size:clamp(14px,2.4vw,24px);font-weight:700;color:#fff;background:transparent;border:2px solid #7fa3bd;border-radius:9px;cursor:pointer;touch-action:manipulation}
 nav button[aria-selected=true]{background:#fff;color:#1d435e;border-color:#fff}
 nav button:focus-visible{outline:3px solid #ffc27a;outline-offset:1px}
 main{flex:1;min-height:0;position:relative}
@@ -27,6 +27,7 @@ const TOOLS=[
  ['centroid','重心'],
  ['incenter','內心'],
  ['song','三心之歌','Dy7OGkr5FaE'],
+ ['rap','三心饒舌','1dX51gW6d7Q'],
  ['review','三心重點','O3HwU91A6uk']
 ];
 const nav=document.querySelector('nav'),main=document.querySelector('main'),tabs={},frames={};
