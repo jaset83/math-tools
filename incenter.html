@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>三角形的內心｜白板教學版</title>
+<style>
+:root{--ink:#202a30;--muted:#66747b;--blue:#276b9a;--orange:#d47727;--green:#368365;--violet:#7657a5;--paper:#fff}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#f7f7f3;color:var(--ink);font-family:"Iansui","Noto Sans TC","Microsoft JhengHei",sans-serif}
+.app{height:100dvh;display:flex;flex-direction:column;padding:12px 16px 10px;gap:9px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
+h1{font-size:clamp(20px,2.2vw,30px);margin:0;font-weight:800;letter-spacing:.03em}
+.sub{font-size:clamp(12px,1.2vw,16px);color:var(--muted)}
+.toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:7px}
+button{font:inherit;font-size:clamp(12px,1.1vw,15px);border:1.5px solid #cbd2d4;border-radius:9px;padding:7px 12px;background:#fff;color:var(--ink);cursor:pointer;white-space:nowrap}
+button.active{background:#e8f1f7;border-color:#6b9bb9;color:#174f76;font-weight:700}
+button:focus-visible{outline:3px solid #9bc5df;outline-offset:2px}
+.toggle{display:inline-flex;align-items:center;gap:5px;font-size:clamp(12px,1vw,14px);white-space:nowrap;padding:4px 5px}
+.toggle input{width:17px;height:17px;accent-color:var(--blue)}
+#vertexLayer{cursor:grab;touch-action:none}
+#vertexLayer:active{cursor:grabbing}
+#vertexLayer circle{pointer-events:all}
+main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 245px;gap:12px}
+.board{position:relative;min-height:0;background:#fff;border:1.5px solid #d7d9d5;border-radius:13px;overflow:hidden;box-shadow:0 2px 10px #24313a0c}
+svg{display:block;width:100%;height:100%;touch-action:none;background:#fff}
+svg text{font-family:inherit;user-select:none}
+.side{display:flex;flex-direction:column;gap:10px;min-height:0}
+.card{background:#fff;border:1.5px solid #d7d9d5;border-radius:12px;padding:12px}
+.card h2{font-size:17px;margin:0 0 8px}
+.kind{font-size:22px;font-weight:800}
+.info{font-size:15px;color:var(--muted);margin-top:2px}
+.angles{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.metric{background:#f4f5f2;border-radius:8px;padding:7px;text-align:center}
+.metric small{display:block;color:var(--muted);font-size:12px}
+.metric strong{font-size:18px}
+.observation{font-size:clamp(14px,1.25vw,17px);line-height:1.55}
+.tip{font-size:13px;color:#5d6870;line-height:1.45}
+footer{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:28px;color:var(--muted);font-size:12px}
+.legend{display:flex;gap:13px;flex-wrap:wrap}
+.key{display:flex;align-items:center;gap:5px}
+.swatch{width:20px;height:3px;border-radius:3px}
+@media(max-width:760px){
+ .app{padding:7px;gap:6px}header{align-items:flex-start;flex-direction:column;gap:3px}
+ main{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}
+ .side{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+ .card{padding:8px}.card h2{font-size:14px}.kind{font-size:18px}.info{font-size:12px}
+ .angles{margin-top:5px}.metric{padding:4px}.metric strong{font-size:15px}
+ .observation{font-size:13px}.tip{display:none}
+ footer{font-size:10px}
+}
+@media(max-width:440px){.side{grid-template-columns:1fr 1fr}.toolbar{gap:4px}button{padding:6px 8px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+ <div><h1>三角形的內心</h1><div class="sub">拖曳頂點，觀察角平分線與內切圓的變化</div></div>
+ <div class="toolbar">
+  <button data-preset="acute" class="active">銳角</button>
+  <button data-preset="right">直角</button>
+  <button data-preset="obtuse">鈍角</button>
+  <label class="toggle"><input type="checkbox" id="bis" checked>角平分線</label>
+  <label class="toggle"><input type="checkbox" id="circle" checked>內切圓</label>
+  <label class="toggle"><input type="checkbox" id="distances" checked>垂直距離</label>
+  <label class="toggle"><input type="checkbox" id="angles" checked>內角</label>
+  <button id="reset">重設</button>
+ </div>
+</header>
+<main>
+ <section class="board">
+  <svg id="svg" viewBox="0 0 900 650" aria-label="可拖曳頂點的三角形內心互動圖">
+   <defs><pattern id="grid" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0H0V30" fill="none" stroke="#f0eee8" stroke-width="1"/></pattern></defs>
+   <rect width="900" height="650" fill="url(#grid)"/>
+   <g id="circleLayer"></g><g id="bisLayer"></g>
+   <polygon id="tri" fill="#dceaf2" fill-opacity=".30" stroke="#276b9a" stroke-width="4" stroke-linejoin="round"/>
+   <g id="distLayer"></g><g id="angleLayer"></g><g id="vertexLayer"></g><g id="centerLayer"></g>
+  </svg>
+ </section>
+ <aside class="side">
+  <section class="card">
+   <h2>目前三角形</h2><div class="kind" id="kind">銳角三角形</div>
+   <div class="info" id="centerText">內心在三角形內部</div>
+   <div class="angles">
+    <div class="metric"><small>∠A</small><strong id="a">—</strong></div>
+    <div class="metric"><small>∠B</small><strong id="b">—</strong></div>
+    <div class="metric"><small>∠C</small><strong id="c">—</strong></div>
+   </div>
+  </section>
+  <section class="card">
+   <h2>內心的性質</h2>
+   <div class="observation" id="observation">三條內角平分線交於三角形內部，交點就是內心。內心到三邊的垂直距離相等。</div>
+   <div class="angles">
+    <div class="metric"><small>內切圓半徑</small><strong id="r">—</strong></div>
+    <div class="metric"><small>IA</small><strong id="ia">—</strong></div>
+    <div class="metric"><small>IB</small><strong id="ib">—</strong></div>
+   </div>
+  </section>
+  <section class="card tip">
+   <b>操作提示</b><br>用滑鼠或手指拖曳 A、B、C 圓點。內心到三邊的垂直距離相等，因此可以作為內切圓半徑。
+  </section>
+ </aside>
+</main>
+<footer>
+ <div class="legend">
+  <span class="key"><i class="swatch" style="background:#276b9a"></i>三角形</span>
+  <span class="key"><i class="swatch" style="background:#d47727"></i>角平分線</span>
+  <span class="key"><i class="swatch" style="background:#368365"></i>內切圓</span>
+  <span class="key"><i class="swatch" style="background:#7657a5"></i>內心／垂足</span>
+ </div>
+ <span>Yi-te Mathematics Lab｜國三幾何互動教材</span>
+</footer>
+</div>
+<script>
+(()=>{
+const svg=document.getElementById('svg'),NS='http://www.w3.org/2000/svg', $=id=>document.getElementById(id);
+const L={circle:$('circleLayer'),bis:$('bisLayer'),dist:$('distLayer'),angle:$('angleLayer'),vertex:$('vertexLayer'),center:$('centerLayer')};
+const presets={
+ acute:[{x:230,y:485},{x:690,y:485},{x:460,y:105}],
+ right:[{x:190,y:490},{x:690,y:490},{x:190,y:180}],
+ obtuse:[{x:140,y:470},{x:760,y:470},{x:280,y:290}]
+};
+let P=presets.acute.map(p=>({...p})),drag=-1;
+const el=(tag,attrs,parent)=>{const n=document.createElementNS(NS,tag);Object.entries(attrs||{}).forEach(([k,v])=>n.setAttribute(k,v));(parent||svg).appendChild(n);return n};
+const clear=g=>{while(g.firstChild)g.removeChild(g.firstChild)};
+const sub=(a,b)=>({x:a.x-b.x,y:a.y-b.y}),add=(a,b)=>({x:a.x+b.x,y:a.y+b.y}),mul=(a,k)=>({x:a.x*k,y:a.y*k});
+const dot=(a,b)=>a.x*b.x+a.y*b.y, norm=a=>{let d=Math.hypot(a.x,a.y)||1;return{x:a.x/d,y:a.y/d}};
+const len=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const angle=(a,b,c)=>{let u=sub(a,b),v=sub(c,b),q=dot(u,v)/(Math.hypot(u.x,u.y)*Math.hypot(v.x,v.y));return Math.acos(Math.max(-1,Math.min(1,q)))*180/Math.PI};
+const inc=([A,B,C])=>{let a=len(B,C),b=len(A,C),c=len(A,B),s=a+b+c,area=Math.abs((B.x-A.x)*(C.y-A.y)-(B.y-A.y)*(C.x-A.x))/2;return{x:(a*A.x+b*B.x+c*C.x)/s,y:(a*A.y+b*B.y+c*C.y)/s,r:area/(s/2)}};
+const foot=(O,A,B)=>{let v=sub(B,A),t=dot(sub(O,A),v)/dot(v,v);return add(A,mul(v,t))};
+const clip=(p,v)=>{let h=[];if(Math.abs(v.x)>1e-8)for(let x of [0,900]){let t=(x-p.x)/v.x,y=p.y+t*v.y;if(y>=0&&y<=650)h.push({x,y})}if(Math.abs(v.y)>1e-8)for(let y of [0,650]){let t=(y-p.y)/v.y,x=p.x+t*v.x;if(x>=0&&x<=900)h.push({x,y})}let u=[];h.forEach(q=>{if(!u.some(z=>len(z,q)<1))u.push(q)});return u.slice(0,2)};
+function draw(){
+ Object.values(L).forEach(clear);
+ const [A,B,C]=P,O=inc(P),angs=[angle(B,A,C),angle(A,B,C),angle(A,C,B)],max=Math.max(...angs);
+ const kind=max<89.5?'銳角三角形':max>90.5?'鈍角三角形':'直角三角形';
+ $('kind').textContent=kind;$('centerText').textContent='內心 I 永遠在三角形內部';
+ ['a','b','c'].forEach((id,i)=>$(id).textContent=angs[i].toFixed(1)+'°');
+ $('r').textContent=O.r.toFixed(1);$('ia').textContent=len(O,A).toFixed(1);$('ib').textContent=len(O,B).toFixed(1);
+ $('observation').textContent=kind==='銳角三角形'?'三條角平分線交於三角形內部；內心到三邊的垂直距離相等。':kind==='直角三角形'?'三角形有一個直角，內心仍在內部；內切圓仍與三邊相切。':'即使三角形有鈍角，內心仍在內部；三條角平分線仍交於同一點。';
+ $('tri').setAttribute('points',P.map(p=>p.x+','+p.y).join(' '));
+ if($('bis').checked)P.forEach((p,i)=>{let q=P[(i+1)%3],r=P[(i+2)%3],d=norm(add(norm(sub(q,p)),norm(sub(r,p)))),h=clip(p,d);if(h.length===2)el('line',{x1:h[0].x,y1:h[0].y,x2:h[1].x,y2:h[1].y,stroke:'#d47727','stroke-width':2.7,'stroke-dasharray':'10 7'},L.bis)});
+ if($('circle').checked)el('circle',{cx:O.x,cy:O.y,r:O.r,fill:'#368365','fill-opacity':.08,stroke:'#368365','stroke-width':3},L.circle);
+ if($('distances').checked)[[A,B],[B,C],[C,A]].forEach(([u,v])=>{let F=foot(O,u,v),d=norm(sub(v,u)),n={x:-d.y,y:d.x};el('line',{x1:O.x,y1:O.y,x2:F.x,y2:F.y,stroke:'#7657a5','stroke-width':2.5,'stroke-dasharray':'6 5'},L.dist);el('circle',{cx:F.x,cy:F.y,r:5,fill:'#7657a5'},L.dist);let p1=add(F,mul(d,-9)),p2=add(p1,mul(n,9)),p3=add(F,mul(n,9));el('path',{d:`M${p1.x},${p1.y} L${p2.x},${p2.y} L${p3.x},${p3.y}`,fill:'none',stroke:'#7657a5','stroke-width':2},L.dist)});
+ if($('angles').checked)P.forEach((p,i)=>{let u=norm(sub(P[(i+1)%3],p)),v=norm(sub(P[(i+2)%3],p)),s=add(p,mul(u,38)),e=add(p,mul(v,38)),t=add(p,mul(norm(add(u,v)),59));el('path',{d:`M${s.x},${s.y} Q${p.x},${p.y} ${e.x},${e.y}`,fill:'none',stroke:'#7657a5','stroke-width':2},L.angle);let tx=el('text',{x:t.x,y:t.y,'text-anchor':'middle','font-size':19,fill:'#65458f','font-weight':'700'},L.angle);tx.textContent=angs[i].toFixed(0)+'°'});
+ el('circle',{cx:O.x,cy:O.y,r:8,fill:'#7657a5',stroke:'#fff','stroke-width':2},L.center);
+ let lab=el('text',{x:O.x+13,y:O.y-14,fill:'#65458f','font-size':23,'font-weight':'700'},L.center);lab.textContent='I（內心）';
+ P.forEach((p,i)=>{let g=el('g',{},L.vertex);el('circle',{cx:p.x,cy:p.y,r:17,fill:'#fff',stroke:'#276b9a','stroke-width':4},g);el('circle',{cx:p.x,cy:p.y,r:6,fill:'#276b9a'},g);let t=el('text',{x:p.x+(i===1?19:-19),y:p.y+(i===2?-23:32),'text-anchor':i===1?'start':'middle',fill:'#202a30','font-size':25,'font-weight':'800','pointer-events':'none'},g);t.textContent='ABC'[i]});
+}
+function pos(e){
+ const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;
+ const matrix=svg.getScreenCTM();
+ if(!matrix)return{x:0,y:0};
+ const p=pt.matrixTransform(matrix.inverse());
+ return{x:p.x,y:p.y};
+}
+svg.addEventListener('pointerdown',e=>{
+ const p=pos(e),i=P.findIndex(q=>len(p,q)<42);
+ if(i>=0){drag=i;try{svg.setPointerCapture(e.pointerId)}catch(_){};e.preventDefault();e.stopPropagation();}
+});
+svg.addEventListener('pointermove',e=>{
+ if(drag<0)return;
+ const p=pos(e);p.x=Math.max(25,Math.min(875,p.x));p.y=Math.max(25,Math.min(625,p.y));
+ const T=P.map((q,i)=>i===drag?p:q);
+ const area=Math.abs((T[1].x-T[0].x)*(T[2].y-T[0].y)-(T[1].y-T[0].y)*(T[2].x-T[0].x));
+ if(area>2500){P[drag]=p;draw();}
+ e.preventDefault();
+});
+const stopDrag=()=>{drag=-1};
+svg.addEventListener('pointerup',stopDrag);svg.addEventListener('pointercancel',stopDrag);svg.addEventListener('lostpointercapture',stopDrag);
+
+document.querySelectorAll('[data-preset]').forEach(b=>b.addEventListener('click',()=>{P=presets[b.dataset.preset].map(p=>({...p}));document.querySelectorAll('[data-preset]').forEach(x=>x.classList.toggle('active',x===b));draw()}));
+['bis','circle','distances','angles'].forEach(id=>$(id).addEventListener('change',draw));
+$('reset').addEventListener('click',()=>{P=presets.acute.map(p=>({...p}));document.querySelectorAll('[data-preset]').forEach(x=>x.classList.toggle('active',x.dataset.preset==='acute'));draw()});
+draw();
+})();
+</script>
+</body>
+</html>
