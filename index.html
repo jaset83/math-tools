@@ -21,22 +21,30 @@ iframe[hidden]{display:none}
 <nav role="tablist" aria-label="選擇教具"></nav>
 <main></main>
 <script>
-// 新增教具：在這裡加一行 [檔名（不含 .html）, 按鈕文字]
+// 新增教具：在這裡加一行 [檔名（不含 .html）, 按鈕文字]；YouTube 影片再加第三項：影片代碼
 const TOOLS=[
  ['circumcenter','外心'],
  ['centroid','重心'],
- ['incenter','內心']
+ ['incenter','內心'],
+ ['song','三心之歌','Dy7OGkr5FaE']
 ];
 const nav=document.querySelector('nav'),main=document.querySelector('main'),tabs={},frames={};
 function show(id){
  if(!tabs[id])id=TOOLS[0][0];
  if(!frames[id]){
   const f=document.createElement('iframe');
-  f.src=id+'.html';f.title=tabs[id].textContent;
+  const yt=TOOLS.find(t=>t[0]===id)[2];
+  if(yt){f.allow='autoplay; encrypted-media; fullscreen; picture-in-picture';f.referrerPolicy='strict-origin-when-cross-origin'}
+  f.src=yt?'https://www.youtube-nocookie.com/embed/'+yt+'?rel=0&playsinline=1&enablejsapi=1':id+'.html';f.title=tabs[id].textContent;
   main.appendChild(frames[id]=f);
  }
  for(const k in tabs)tabs[k].setAttribute('aria-selected',k===id);
- for(const k in frames)frames[k].hidden=k!==id;
+ for(const k in frames){
+  const f=frames[k];
+  // 離開影片時自動暫停
+  if(k!==id&&!f.hidden&&f.src.includes('youtube'))f.contentWindow.postMessage('{"event":"command","func":"pauseVideo","args":[]}','https://www.youtube-nocookie.com');
+  f.hidden=k!==id;
+ }
 }
 for(const [id,name] of TOOLS){
  const b=document.createElement('button');
