@@ -47,6 +47,21 @@ footer{display:flex;align-items:center;justify-content:space-between;gap:10px;mi
  footer{font-size:10px}
 }
 @media(max-width:440px){.side{grid-template-columns:1fr 1fr}.toolbar{gap:4px}button{padding:6px 8px}}
+/* 小視窗：橫式維持左圖右欄，精簡說明，放大圖中文字 */
+@media(max-width:860px),(max-height:540px){
+ .app{padding:6px 8px;gap:5px}
+ header{flex-direction:row;align-items:center;flex-wrap:wrap;gap:3px 10px;min-height:0}
+ h1{font-size:18px}.sub,.tip,footer,.observation{display:none}
+ .toolbar{gap:3px 5px}button{padding:4px 9px;font-size:13px}.toggle{font-size:13px;padding:2px 3px}
+ .card{padding:8px}.card h2{font-size:14px;margin-bottom:4px}.kind{font-size:17px}.info{font-size:12px}
+ .metric{padding:4px 2px}.metric small{font-size:11px}.metric strong{font-size:14px}
+ svg text{paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round}
+ #angleLayer text{font-size:27px}#midLayer text{font-size:28px}#centerLayer text{font-size:32px}#vertexLayer text{font-size:34px}
+}
+@media(max-width:860px) and (min-aspect-ratio:1/1),(max-height:540px) and (min-aspect-ratio:1/1){
+ main{grid-template-columns:minmax(0,1fr) 168px;grid-template-rows:minmax(0,1fr);gap:6px}
+ .side{display:flex;gap:6px}
+}
 </style>
 </head>
 <body>
