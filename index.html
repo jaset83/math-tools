@@ -51,7 +51,8 @@ function show(id){
 for(const [id,name] of TOOLS){
  const b=document.createElement('button');
  b.type='button';b.textContent=name;b.setAttribute('role','tab');
- b.onclick=()=>{history.replaceState(null,'','#'+id);show(id)};
+ // 不改網址（白板小工具會擋）；按下與點擊都觸發，避免其中一種被攔截
+ for(const ev of ['pointerdown','touchstart','mousedown','click'])b.addEventListener(ev,()=>show(id),{passive:true});
  nav.appendChild(tabs[id]=b);
 }
 const fromHash=()=>show(location.hash.slice(1));
