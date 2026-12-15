@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>三角形的三心｜互動教具</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#f7f7f3;font-family:"Iansui","Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif}
+body{display:flex;flex-direction:column;height:100dvh}
+nav{display:flex;gap:6px;padding:6px 8px;background:#24506f}
+nav button{flex:1;min-width:0;min-height:44px;font:inherit;font-size:clamp(17px,2vw,24px);font-weight:700;color:#fff;background:transparent;border:2px solid #7fa3bd;border-radius:9px;cursor:pointer;touch-action:manipulation}
+nav button[aria-selected=true]{background:#fff;color:#1d435e;border-color:#fff}
+nav button:focus-visible{outline:3px solid #ffc27a;outline-offset:1px}
+main{flex:1;min-height:0;position:relative}
+iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+iframe[hidden]{display:none}
+</style>
+</head>
+<body>
+<nav role="tablist" aria-label="選擇教具"></nav>
+<main></main>
+<script>
+// 新增教具：在這裡加一行 [檔名（不含 .html）, 按鈕文字]
+const TOOLS=[
+ ['circumcenter','外心'],
+ ['centroid','重心'],
+ ['incenter','內心']
+];
+const nav=document.querySelector('nav'),main=document.querySelector('main'),tabs={},frames={};
+function show(id){
+ if(!tabs[id])id=TOOLS[0][0];
+ if(!frames[id]){
+  const f=document.createElement('iframe');
+  f.src=id+'.html';f.title=tabs[id].textContent;
+  main.appendChild(frames[id]=f);
+ }
+ for(const k in tabs)tabs[k].setAttribute('aria-selected',k===id);
+ for(const k in frames)frames[k].hidden=k!==id;
+}
+for(const [id,name] of TOOLS){
+ const b=document.createElement('button');
+ b.type='button';b.textContent=name;b.setAttribute('role','tab');
+ b.onclick=()=>{history.replaceState(null,'','#'+id);show(id)};
+ nav.appendChild(tabs[id]=b);
+}
+const fromHash=()=>show(location.hash.slice(1));
+addEventListener('hashchange',fromHash);
+fromHash();
+</script>
+</body>
+</html>
